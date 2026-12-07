@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "282128820885",
+    "project_id": "foodexpress-af549",
+    "storage_bucket": "foodexpress-af549.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:282128820885:android:c711e7e52aea51500b099c",
+        "android_client_info": {
+          "package_name": "com.example.foodexpress"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7LDmBUeUQ3gP-IaX4HXq9KIU4ykUDPrw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
