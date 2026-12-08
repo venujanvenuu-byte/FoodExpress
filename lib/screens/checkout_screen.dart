@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../services/firestore_service.dart';
+
 class CheckoutScreen extends StatefulWidget {
   final List<Map<String, dynamic>> cartItems;
   final double totalAmount;
@@ -13,12 +15,13 @@ class CheckoutScreen extends StatefulWidget {
   });
 
   @override
-  State<CheckoutScreen> createState() =>
-      _CheckoutScreenState();
+  State<CheckoutScreen> createState() => _CheckoutScreenState();
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   static const Color primaryColor = Color(0xFFFF6D00);
+
+  final FirestoreService _firestoreService = FirestoreService();
 
   final _formKey = GlobalKey<FormState>();
 
@@ -36,11 +39,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please log in again.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Please log in again.')));
       return;
     }
 
@@ -53,20 +53,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return {
           'foodId': item['id']?.toString() ?? '',
           'name': item['name']?.toString() ?? '',
-          'price': double.tryParse(
-            item['price'].toString(),
-          ) ??
-              0,
-          'quantity': int.tryParse(
-            item['quantity'].toString(),
-          ) ??
-              1,
+          'price': double.tryParse(item['price'].toString()) ?? 0,
+          'quantity': int.tryParse(item['quantity'].toString()) ?? 1,
         };
       }).toList();
 
-      await FirebaseFirestore.instance
-          .collection('orders')
-          .add({
+      await _firestoreService.placeOrder({
         'userId': user.uid,
         'customerName': _nameController.text.trim(),
         'phone': _phoneController.text.trim(),
@@ -88,11 +80,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           content: const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.check_circle,
-                color: Colors.green,
-                size: 75,
-              ),
+              Icon(Icons.check_circle, color: Colors.green, size: 75),
               SizedBox(height: 16),
               Text(
                 'Your order has been placed successfully.',
@@ -157,15 +145,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Delivery Details',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 20),
 
@@ -177,8 +161,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Enter your name';
                     }
                     return null;
@@ -197,8 +180,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                   validator: (value) {
                     if (value == null ||
-                        !RegExp(r'^0[0-9]{9}$')
-                            .hasMatch(value.trim())) {
+                        !RegExp(r'^0[0-9]{9}$').hasMatch(value.trim())) {
                       return 'Enter a valid 10-digit number';
                     }
                     return null;
@@ -212,13 +194,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   maxLines: 3,
                   decoration: const InputDecoration(
                     labelText: 'Delivery Address',
-                    prefixIcon:
-                    Icon(Icons.location_on_outlined),
+                    prefixIcon: Icon(Icons.location_on_outlined),
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Enter your delivery address';
                     }
                     return null;
@@ -229,10 +209,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
                 const Text(
                   'Payment Method',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 12),
@@ -241,26 +218,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF3E0),
-                    borderRadius:
-                    BorderRadius.circular(12),
-                    border: Border.all(
-                      color: primaryColor,
-                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: primaryColor),
                   ),
                   child: const Row(
                     children: [
-                      Icon(
-                        Icons.payments_outlined,
-                        color: primaryColor,
-                      ),
+                      Icon(Icons.payments_outlined, color: primaryColor),
                       SizedBox(width: 12),
-                      Expanded(
-                        child: Text('Cash on Delivery'),
-                      ),
-                      Icon(
-                        Icons.check_circle,
-                        color: primaryColor,
-                      ),
+                      Expanded(child: Text('Cash on Delivery')),
+                      Icon(Icons.check_circle, color: primaryColor),
                     ],
                   ),
                 ),
@@ -269,8 +235,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 const Divider(),
 
                 Row(
-                  mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
                       'Total Amount',
@@ -300,24 +265,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
                     ),
-                    onPressed:
-                    _isLoading ? null : placeOrder,
+                    onPressed: _isLoading ? null : placeOrder,
                     child: _isLoading
                         ? const SizedBox(
-                      height: 24,
-                      width: 24,
-                      child:
-                      CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
                         : const Text(
-                      'PLACE ORDER',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                            'PLACE ORDER',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                   ),
                 ),
               ],

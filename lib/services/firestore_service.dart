@@ -21,7 +21,14 @@ class FirestoreService {
         .doc(userId)
         .get();
   }
-
+// READ: Get real-time customer profile
+  Stream<DocumentSnapshot<Map<String, dynamic>>>
+  getCustomerProfileStream(String userId) {
+    return _firestore
+        .collection('users')
+        .doc(userId)
+        .snapshots();
+  }
   // UPDATE: Update customer profile
   Future<void> updateCustomerProfile(
       String userId,
@@ -30,7 +37,7 @@ class FirestoreService {
     return _firestore
         .collection('users')
         .doc(userId)
-        .update(data);
+        .set(data, SetOptions(merge: true));
   }
 
   // CREATE: Place a new order
