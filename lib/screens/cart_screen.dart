@@ -22,6 +22,25 @@ class _CartScreenState extends State<CartScreen> {
     return int.tryParse(item['quantity'].toString()) ?? 1;
   }
 
+  String getImagePath(String name) {
+    switch (name.trim().toLowerCase()) {
+      case 'chicken burger':
+        return 'assets/images/chicken_burger.jpg';
+
+      case 'cheese pizza':
+        return 'assets/images/cheese_pizza.jpg';
+
+      case 'chicken fried rice':
+        return 'assets/images/chicken_fried_rice.jpg';
+
+      case 'orange juice':
+        return 'assets/images/orange_juice.jpg';
+
+      default:
+        return '';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
@@ -36,18 +55,61 @@ class _CartScreenState extends State<CartScreen> {
         foregroundColor: Colors.white,
       ),
       body: cartItems.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 80,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16),
-                  Text('Your cart is empty', style: TextStyle(fontSize: 18)),
-                ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(25),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade50,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 70,
+                        color: primaryColor,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Your cart is empty',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Add your favourite food items and enjoy a delicious meal!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 15, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 25),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 40,
+                          vertical: 15,
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Text(
+                        'Browse Food',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
           : Column(
@@ -69,10 +131,37 @@ class _CartScreenState extends State<CartScreen> {
                           padding: const EdgeInsets.all(12),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.fastfood,
-                                size: 45,
-                                color: primaryColor,
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Container(
+                                  width: 80,
+                                  height: 80,
+                                  color: Colors.orange.shade50,
+                                  child:
+                                      getImagePath(
+                                        item['name']?.toString() ?? '',
+                                      ).isNotEmpty
+                                      ? Image.asset(
+                                          getImagePath(
+                                            item['name']?.toString() ?? '',
+                                          ),
+                                          fit: BoxFit.cover,
+                                          cacheWidth: 240,
+                                          errorBuilder:
+                                              (context, error, stackTrace) {
+                                                return const Icon(
+                                                  Icons.fastfood,
+                                                  size: 45,
+                                                  color: primaryColor,
+                                                );
+                                              },
+                                        )
+                                      : const Icon(
+                                          Icons.fastfood,
+                                          size: 45,
+                                          color: primaryColor,
+                                        ),
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(

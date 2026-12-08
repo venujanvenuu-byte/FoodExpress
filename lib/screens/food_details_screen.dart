@@ -3,38 +3,48 @@ import 'package:flutter/material.dart';
 class FoodDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> food;
 
-  const FoodDetailsScreen({
-    super.key,
-    required this.food,
-  });
+  const FoodDetailsScreen({super.key, required this.food});
 
   @override
-  State<FoodDetailsScreen> createState() =>
-      _FoodDetailsScreenState();
+  State<FoodDetailsScreen> createState() => _FoodDetailsScreenState();
 }
 
-class _FoodDetailsScreenState
-    extends State<FoodDetailsScreen> {
+class _FoodDetailsScreenState extends State<FoodDetailsScreen> {
   static const Color primaryColor = Color(0xFFFF6D00);
 
   int quantity = 1;
+
+  String getImagePath(String name) {
+    switch (name.trim().toLowerCase()) {
+      case 'chicken burger':
+        return 'assets/images/chicken_burger.jpg';
+
+      case 'cheese pizza':
+        return 'assets/images/cheese_pizza.jpg';
+
+      case 'chicken fried rice':
+        return 'assets/images/chicken_fried_rice.jpg';
+
+      case 'orange juice':
+        return 'assets/images/orange_juice.jpg';
+
+      default:
+        return '';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final food = widget.food;
 
-    final String name =
-        food['name']?.toString() ?? 'Food Item';
+    final String name = food['name']?.toString() ?? 'Food Item';
 
     final String description =
-        food['description']?.toString() ??
-            'No description available.';
+        food['description']?.toString() ?? 'No description available.';
 
-    final String category =
-        food['category']?.toString() ?? '';
+    final String category = food['category']?.toString() ?? '';
 
-    final double price =
-        double.tryParse(food['price'].toString()) ?? 0;
+    final double price = double.tryParse(food['price'].toString()) ?? 0;
 
     final double total = price * quantity;
 
@@ -53,37 +63,45 @@ class _FoodDetailsScreenState
             Container(
               width: double.infinity,
               height: 220,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF3E0),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Icon(
-                food['icon'] is IconData
-                    ? food['icon'] as IconData
-                    : Icons.restaurant,
-                size: 110,
-                color: primaryColor,
-              ),
+              child: getImagePath(name).isNotEmpty
+                  ? Image.asset(
+                      getImagePath(name),
+                      fit: BoxFit.cover,
+                      cacheWidth: 1000,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(
+                          Icons.restaurant,
+                          size: 110,
+                          color: primaryColor,
+                        );
+                      },
+                    )
+                  : Icon(
+                      food['icon'] is IconData
+                          ? food['icon'] as IconData
+                          : Icons.restaurant,
+                      size: 110,
+                      color: primaryColor,
+                    ),
             ),
 
             const SizedBox(height: 24),
 
             Text(
               name,
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 8),
 
             Text(
               category,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
             ),
 
             const SizedBox(height: 12),
@@ -101,10 +119,7 @@ class _FoodDetailsScreenState
 
             const Text(
               'Description',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -122,10 +137,7 @@ class _FoodDetailsScreenState
 
             const Text(
               'Quantity',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -135,22 +147,17 @@ class _FoodDetailsScreenState
                 IconButton(
                   onPressed: quantity > 1
                       ? () {
-                    setState(() {
-                      quantity--;
-                    });
-                  }
+                          setState(() {
+                            quantity--;
+                          });
+                        }
                       : null,
-                  icon: const Icon(
-                    Icons.remove_circle_outline,
-                    size: 32,
-                  ),
+                  icon: const Icon(Icons.remove_circle_outline, size: 32),
                   color: primaryColor,
                 ),
 
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
                     '$quantity',
                     style: const TextStyle(
@@ -166,10 +173,7 @@ class _FoodDetailsScreenState
                       quantity++;
                     });
                   },
-                  icon: const Icon(
-                    Icons.add_circle_outline,
-                    size: 32,
-                  ),
+                  icon: const Icon(Icons.add_circle_outline, size: 32),
                   color: primaryColor,
                 ),
               ],
@@ -178,15 +182,11 @@ class _FoodDetailsScreenState
             const SizedBox(height: 24),
 
             Row(
-              mainAxisAlignment:
-              MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
                   'Total Price',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   'Rs. ${total.toStringAsFixed(2)}',
@@ -206,18 +206,12 @@ class _FoodDetailsScreenState
               height: 55,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.pop(context, {
-                    ...food,
-                    'quantity': quantity,
-                  });
+                  Navigator.pop(context, {...food, 'quantity': quantity});
                 },
                 icon: const Icon(Icons.shopping_cart),
                 label: const Text(
                   'ADD TO CART',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,

@@ -9,6 +9,22 @@ class OrderHistoryScreen extends StatelessWidget {
 
   static const Color primaryColor = Color(0xFFFF6D00);
 
+  String getErrorMessage(Object error) {
+    if (error is FirebaseException) {
+      if (error.code == 'unavailable' ||
+          error.code == 'deadline-exceeded' ||
+          error.code == 'network-request-failed') {
+        return 'Cannot connect to the server. Please check your internet connection and try again.';
+      }
+
+      if (error.code == 'permission-denied') {
+        return 'You do not have permission to perform this action.';
+      }
+    }
+
+    return 'Unable to complete the action. Please try again.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
@@ -38,7 +54,64 @@ class OrderHistoryScreen extends StatelessWidget {
                 final orders = snapshot.data?.docs ?? [];
 
                 if (orders.isEmpty) {
-                  return const Center(child: Text('No orders found.'));
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(25),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade50,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.receipt_long_outlined,
+                              size: 70,
+                              color: primaryColor,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          const Text(
+                            'No orders yet',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Your delicious journey starts here. '
+                            'Place your first order today!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 15, color: Colors.grey),
+                          ),
+                          const SizedBox(height: 25),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 40,
+                                vertical: 15,
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: const Text(
+                              'Order Now',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
                 }
 
                 return ListView.builder(
@@ -83,10 +156,27 @@ class OrderHistoryScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Chip(
-                                  label: Text(status),
+                                  label: Text(
+                                    status,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: status == 'Delivered'
+                                          ? Colors.green.shade800
+                                          : status == 'Preparing'
+                                          ? Colors.blue.shade800
+                                          : status == 'Cancelled'
+                                          ? Colors.red.shade800
+                                          : Colors.orange.shade800,
+                                    ),
+                                  ),
                                   backgroundColor: status == 'Delivered'
                                       ? Colors.green.shade100
+                                      : status == 'Preparing'
+                                      ? Colors.blue.shade100
+                                      : status == 'Cancelled'
+                                      ? Colors.red.shade100
                                       : Colors.orange.shade100,
+                                  side: BorderSide.none,
                                 ),
                               ],
                             ),
@@ -186,7 +276,7 @@ class OrderHistoryScreen extends StatelessWidget {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                             SnackBar(
-                                              content: Text(e.toString()),
+                                              content: Text(getErrorMessage(e)),
                                               backgroundColor: Colors.red,
                                             ),
                                           );
@@ -262,7 +352,7 @@ class OrderHistoryScreen extends StatelessWidget {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                             SnackBar(
-                                              content: Text(e.toString()),
+                                              content: Text(getErrorMessage(e)),
                                               backgroundColor: Colors.red,
                                             ),
                                           );
@@ -271,7 +361,7 @@ class OrderHistoryScreen extends StatelessWidget {
                                 ),
                               ),
                             ],
-                            ],
+                          ],
                         ),
                       ),
                     );

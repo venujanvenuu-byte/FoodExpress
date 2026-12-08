@@ -31,6 +31,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   bool _isLoading = false;
 
+  Future<bool> checkInternetConnection() async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('foods')
+          .limit(1)
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 5));
+
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   Future<void> placeOrder() async {
     if (_isLoading) return;
     if (!_formKey.currentState!.validate()) return;
@@ -49,6 +63,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     });
 
     try {
+      final isConnected = await checkInternetConnection();
+
+      if (!mounted) return;
+
+      if (!isConnected) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Cannot connect to the server. Please check your internet connection and try again.',
+            ),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 4),
+          ),
+        );
+
+        return;
+      }
       final orderItems = widget.cartItems.map((item) {
         return {
           'foodId': item['id']?.toString() ?? '',
